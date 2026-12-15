@@ -379,6 +379,11 @@ function bindKeys() {
       if (ev.key === 'Escape') t.blur();
       return;
     }
+    const inExam = t && t.closest && t.closest('.dv-exam');
+    if (inExam) {
+      const held = ['Enter', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+      if (held.indexOf(ev.key) >= 0 || /^[1-9]$/.test(ev.key)) return;
+    }
     const d = state.data[state.di];
     if (!d) return;
     switch (ev.key) {
