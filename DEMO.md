@@ -2,17 +2,25 @@
 
 The slot is eight minutes. This runs to seven and a half, which leaves room for one interruption.
 
-## 0:00 The need, then the goal
+## 0:00 The goal, then the evidence
 
-Open with the goal, not the product.
+Say the goal first. Then the three lines that carry it.
 
-> Sustainable Development Goal 4, quality education. In an Indian Class 9 science paper, one question is a diagram with blank labels. A blind student cannot attempt it. Not badly, cannot attempt it. They are marked absent from those marks, quietly, for years.
+> Sustainable Development Goal 4, quality education.
 
-> DiagramVoice is a web page that lets that student explore a science diagram by keyboard and hear it described, part by part, in the order a teacher teaches it. Every part. Every value. Their own questions answered from the diagram itself.
+> CBSE's own Class 10 science sample paper replaces ten of its thirty-nine questions for visually impaired students. One of them, in last year's paper, was "draw and label a ray diagram".
 
-Say the goal first. Every judge in the room is scoring the link between the need and the goal, and they score it in the first thirty seconds.
+> The concession they get is a scribe and an extra hour, and the diagram question is swapped for a different one, so the skill is never asked and never practised.
 
-## 0:45 What is on screen
+> In 2025 that was 9,248 Class 10 and 5,712 Class 12 candidates in one board, and the Board says the number is rising every year.
+
+The documents, if a judge asks: the Class X Science sample paper for 2026-27 and the one for 2025-26, both on cbseacademic.nic.in, which carry the line "For visually impaired students" followed by a different question; Circular CBSE/COORD/112233/2019, which lists the concessions and says "Alternative type questions are provided in lieu of questions having visual inputs"; and Circular Acad-57/2025 for the candidate counts.
+
+> DiagramVoice gives them the question. One page, a science diagram you can walk with four arrow keys, every part spoken in the order a teacher teaches it, and a practice check that marks you and takes you back to the part you got wrong.
+
+Do not say "there is no tool that does this". Say: we could not find one.
+
+## 1:20 What is on screen
 
 > One page, no install, no account. Seven diagrams from the NCERT Class 9 and 10 science book: a series circuit, a concave mirror, a plant cell, a distance-time graph, a Punnett square, a human eye, a human ear.
 
