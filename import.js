@@ -77,16 +77,20 @@ function impGap(a, b) {
 
 function impKind(nodes) {
   const tags = nodes.map(n => n.tagName.toLowerCase()).filter(t => t !== 'text');
-  if (!tags.length) return 'a label';
-  if (tags.length > 1) return 'a cluster of ' + tags.length + ' shapes';
+  if (!tags.length) return 'label';
+  if (tags.length > 1) return 'cluster of ' + tags.length + ' shapes';
   const tag = tags[0];
-  if (tag === 'circle' || tag === 'ellipse') return 'a round shape';
-  if (tag === 'rect') return 'a rectangle';
-  if (tag === 'line' || tag === 'polyline') return 'an open line';
-  if (tag === 'polygon') return 'a closed shape';
+  if (tag === 'circle' || tag === 'ellipse') return 'round shape';
+  if (tag === 'rect') return 'rectangle';
+  if (tag === 'line' || tag === 'polyline') return 'open line';
+  if (tag === 'polygon') return 'closed shape';
   const d = nodes[0].getAttribute('d') || '';
   const closed = /z\s*$/i.test(d.trim()) || /z/i.test(d.slice(-3));
-  return closed ? 'an outlined shape' : 'an open curve';
+  return closed ? 'outlined shape' : 'open curve';
+}
+
+function impArticle(word) {
+  return /^[aeiou]/i.test(word) ? 'an' : 'a';
 }
 
 function impRegion(box, frame) {
@@ -162,7 +166,7 @@ function impBuild(svg, name) {
     });
     const inside = best && t.box.x >= best.box.x - gap && t.box.x + t.box.w <= best.box.x + best.box.w + gap &&
       t.box.y >= best.box.y - gap && t.box.y + t.box.h <= best.box.y + best.box.h + gap;
-    if (best && (inside || bestGap < diagonal * 0.09)) {
+    if (best && (inside || bestGap < diagonal * 0.14)) {
       if (!best.label) best.label = t.body;
       else clusters.push({ box: t.box, nodes: [t.node], label: t.body });
     } else {
@@ -194,9 +198,10 @@ function impBuild(svg, name) {
     const shape = impKind(p.nodes.length ? p.nodes : [p.nodes[0]].filter(Boolean));
     const size = impSize(p.box, median);
     const where = impRegion(p.box, frame);
+    const shapePhrase = shape === 'label' ? '' : impArticle(size) + ' ' + size + ' ' + shape;
     const sentence = [
       label + '.',
-      'A ' + size + ' ' + shape + ', ' + where + '.',
+      shapePhrase ? shapePhrase.charAt(0).toUpperCase() + shapePhrase.slice(1) + ', ' + where + '.' : 'At ' + where.replace('in the ', 'the ') + '.',
       near.length ? 'Nearest to it: ' + near.join(' and ') + '.' : '',
       'Description generated from the drawing, not written by a teacher.'
     ].filter(Boolean).join(' ');
