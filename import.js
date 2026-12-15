@@ -76,7 +76,8 @@ function impGap(a, b) {
 }
 
 function impKind(nodes) {
-  const tags = nodes.map(n => n.tagName.toLowerCase());
+  const tags = nodes.map(n => n.tagName.toLowerCase()).filter(t => t !== 'text');
+  if (!tags.length) return 'a label';
   if (tags.length > 1) return 'a cluster of ' + tags.length + ' shapes';
   const tag = tags[0];
   if (tag === 'circle' || tag === 'ellipse') return 'a round shape';
@@ -163,9 +164,9 @@ function impBuild(svg, name) {
       t.box.y >= best.box.y - gap && t.box.y + t.box.h <= best.box.y + best.box.h + gap;
     if (best && (inside || bestGap < diagonal * 0.09)) {
       if (!best.label) best.label = t.body;
-      else clusters.push({ box: t.box, nodes: [], label: t.body });
+      else clusters.push({ box: t.box, nodes: [t.node], label: t.body });
     } else {
-      clusters.push({ box: t.box, nodes: [], label: t.body });
+      clusters.push({ box: t.box, nodes: [t.node], label: t.body });
     }
   });
 
@@ -249,7 +250,8 @@ function impFromSvgText(text, name) {
   try {
     diagram = impBuild(stage, name);
   } catch (err) {
-    diagram = null;
+    host.removeChild(stage);
+    return { error: 'That drawing could not be read: ' + (err && err.message ? err.message : 'unknown reason') + '.' };
   }
   host.removeChild(stage);
   if (!diagram) return { error: 'No labelled shapes were found in that drawing.' };
