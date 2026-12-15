@@ -264,7 +264,8 @@ function fitStage() {
   let bb;
   try { bb = ui.svg.getBBox(); } catch (err) { return; }
   if (!bb || !bb.width || !bb.height) return;
-  const pad = 26;
+  const current = state.data[state.di];
+  const pad = current && current.generated ? Math.max(6, Math.round(bb.width * 0.03)) : 26;
   const box = [bb.x - pad, bb.y - pad, bb.width + pad * 2, bb.height + pad * 2].map(n => Math.round(n));
   ui.svg.setAttribute('viewBox', box.join(' '));
   sizeStage();
