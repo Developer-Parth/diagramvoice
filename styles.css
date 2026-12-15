@@ -214,6 +214,7 @@ kbd {
 }
 
 .listen-head { display: flex; align-items: baseline; gap: 10px; }
+.listen-head .mono { white-space: nowrap; flex: none; }
 .listen-head .mono { color: var(--signal); }
 .listen-head h2 { font-size: 17px; }
 
