@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiagramVoice</title>
+<meta name="description" content="Explore STEM diagrams by keyboard and audio. Built for blind and low-vision students in classes 9 to 12.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the diagram</a>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-name">DiagramVoice</span>
+    <span class="brand-line">a diagram that speaks</span>
+  </div>
+  <div class="tools">
+    <div class="speed" role="group" aria-label="Speech speed">
+      <button class="speed-btn" type="button" data-rate="0.75">0.75x</button>
+      <button class="speed-btn is-on" type="button" data-rate="1">1x</button>
+      <button class="speed-btn" type="button" data-rate="1.5">1.5x</button>
+    </div>
+    <button class="icon-btn" type="button" id="helpBtn" aria-label="Help and settings">?</button>
+  </div>
+</header>
+
+<main class="shell">
+  <nav class="picker" aria-label="Diagram list">
+    <h2 class="picker-head">Diagrams</h2>
+    <ol class="picker-list" id="pickerList"></ol>
+    <p class="picker-foot">Press 1 to 6 to switch.</p>
+  </nav>
+
+  <section class="stage" id="stage" tabindex="-1" aria-label="Diagram">
+    <div class="stage-head">
+      <h1 id="diagramTitle">Loading</h1>
+      <p id="diagramNote"></p>
+      <p class="judge" id="diagramJudge"></p>
+    </div>
+    <div class="frame">
+      <svg id="diagramSvg" viewBox="0 0 720 420" role="img" aria-labelledby="diagramTitle diagramNote"></svg>
+    </div>
+    <div class="keys">
+      <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> move</span>
+      <span><kbd>space</kbd> say it again</span>
+      <span><kbd>enter</kbd> the values</span>
+      <span><kbd>A</kbd> ask</span>
+      <span><kbd>M</kbd> voice</span>
+      <span><kbd>H</kbd> help</span>
+    </div>
+  </section>
+
+  <aside class="listen" aria-label="What is being said">
+    <div class="listen-head">
+      <span class="mono" id="focusIndex">1 of 1</span>
+      <h2 id="focusLabel">&nbsp;</h2>
+    </div>
+    <p class="say" id="focusSay"></p>
+    <dl class="parts" id="focusParts"></dl>
+    <div class="level"><span id="levelFill"></span></div>
+    <button class="ghost" type="button" id="repeatBtn">Say it again</button>
+
+    <div class="ask" id="askMount"></div>
+  </aside>
+</main>
+
+<div class="sheet" id="helpSheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Keys</h2>
+      <button class="icon-btn" type="button" id="sheetClose" aria-label="Close">Close</button>
+    </div>
+    <dl class="keylist">
+      <dt><kbd>&rarr;</kbd> <kbd>&darr;</kbd></dt><dd>next part of the diagram</dd>
+      <dt><kbd>&larr;</kbd> <kbd>&uarr;</kbd></dt><dd>previous part</dd>
+      <dt><kbd>home</kbd> <kbd>end</kbd></dt><dd>first part, last part</dd>
+      <dt><kbd>space</kbd></dt><dd>say the current part again</dd>
+      <dt><kbd>enter</kbd></dt><dd>read the measured values of this part</dd>
+      <dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>switch diagram</dd>
+      <dt><kbd>A</kbd></dt><dd>jump to the question field</dd>
+      <dt><kbd>S</kbd></dt><dd>stop speaking</dd>
+      <dt><kbd>H</kbd></dt><dd>open this list, <kbd>esc</kbd> closes it</dd>
+    </dl>
+    <p class="sheet-note">DiagramVoice speaks for itself. If you use a screen reader, turn its speech off on this page, or the two voices will talk over each other.</p>
+    <p class="sheet-note">The question field answers from this diagram's own notes. Add a model key below to let it answer in its own words.</p>
+    <div class="ai">
+      <label class="mono" for="aiBase">Endpoint</label>
+      <input id="aiBase" type="text" placeholder="https://api.openai.com/v1/chat/completions">
+      <label class="mono" for="aiModel">Model</label>
+      <input id="aiModel" type="text" placeholder="gpt-4o-mini">
+      <label class="mono" for="aiKey">Key</label>
+      <input id="aiKey" type="password" autocomplete="off" placeholder="stored in this browser only">
+      <button class="ghost" type="button" id="aiSave">Save</button>
+      <p class="mono" id="aiState"></p>
+    </div>
+  </div>
+</div>
+
+<script src="ask-panel.js"></script>
+<script src="data/content.js"></script>
+<script src="data/geometry.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
