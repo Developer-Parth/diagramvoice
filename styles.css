@@ -398,6 +398,12 @@ kbd {
 .dv-exam-option.is-chosen { border-style: dashed; border-color: var(--signal); }
 .dv-exam-option.is-correct { border-color: var(--signal); color: var(--signal); }
 .dv-exam-option[aria-disabled="true"] { cursor: default; }
+.dv-exam-key {
+  display: inline-block; min-width: 1.7em; margin-right: 10px;
+  font-family: var(--mono); font-size: 12px; color: var(--signal);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; text-align: center;
+}
+.dv-exam-option.is-correct .dv-exam-key { border-color: var(--signal); }
 .dv-exam-status { margin: 0 0 12px; font-size: 14px; color: var(--dim); min-height: 1.5em; }
 .dv-exam-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dv-exam-button {
