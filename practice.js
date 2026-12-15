@@ -176,12 +176,12 @@ function writeScore(diagramId, score) {
   }
 }
 
-function createExamMode({ mount, diagram, speech, onExit, onJumpToPart }) {
+function createExamMode({ mount, diagram, speech, onExit, onJumpToPart, label = 'Practice check' }) {
   const panel = element('section', 'dv-exam');
   panel.hidden = true;
   panel.setAttribute('aria-labelledby', 'dv-exam-title');
 
-  const title = element('h2', null, 'Practice check');
+  const title = element('h2', null, label);
   title.id = 'dv-exam-title';
 
   const progress = element('p', 'dv-exam-progress');
@@ -295,8 +295,8 @@ function createExamMode({ mount, diagram, speech, onExit, onJumpToPart }) {
     render();
     const stored = readScore(diagram.id);
     const opening = stored
-      ? `Practice check. Last time you got ${numberWord(stored.correct)} out of ${numberWord(stored.total)}. Question one of ${numberWord(questions.length)}.`
-      : `Practice check. ${startWord(countWord(questions.length))} on the ${diagram.title}. Question one of ${numberWord(questions.length)}.`;
+      ? `${label}. Last time you got ${numberWord(stored.correct)} out of ${numberWord(stored.total)}. Question one of ${numberWord(questions.length)}.`
+      : `${label}. ${startWord(countWord(questions.length))} on the ${diagram.title}. Question one of ${numberWord(questions.length)}.`;
     announce('');
     speak(`${opening} ${currentQuestion() ? questionSpeech(currentQuestion()) : ''}`);
     focusFirstOption();
