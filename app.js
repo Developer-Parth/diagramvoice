@@ -25,6 +25,14 @@ function boot() {
   ui.voiceOn = true;
   ui.sheet = $('#helpSheet');
   ui.repeat = $('#repeatBtn');
+  ui.connBtn = $('#connBtn');
+  ui.practiceBtn = $('#practiceBtn');
+  ui.exportBtn = $('#exportBtn');
+  ui.connMount = $('#connMount');
+  ui.examMount = $('#examMount');
+  ui.exportSheet = $('#exportSheet');
+  ui.exportText = $('#exportText');
+  ui.exam = null;
   state.data = readDiagrams();
   if (!state.data.length) offerJsonData();
   renderPicker();
@@ -133,6 +141,8 @@ function loadDiagram(i, say = true) {
   drawStage(d);
   focusTo(0, false);
   mountAsk(d);
+  mountConnections(d);
+  mountPractice(d);
   if (say) speak((d.opening ? d.opening + ' ' : '') + spokenLine(d, 0));
 }
 
@@ -397,13 +407,24 @@ function bindKeys() {
         ev.preventDefault(); toggleSheet(true); break;
       case 'Escape':
         if (ui.panel && ui.panel.close) ui.panel.close();
-        toggleSheet(false); break;
+        toggleSheet(false);
+        toggleConnections(false);
+        closeExport(); break;
       case 's':
       case 'S':
         window.speechSynthesis && window.speechSynthesis.cancel(); break;
       case 'a':
       case 'A':
         ev.preventDefault(); if (ui.panel) ui.panel.open(); break;
+      case 'c':
+      case 'C':
+        ev.preventDefault(); toggleConnections(); break;
+      case 'e':
+      case 'E':
+        ev.preventDefault(); openPractice(); break;
+      case 'p':
+      case 'P':
+        ev.preventDefault(); openExport(); break;
       default:
         if (/^[1-9]$/.test(ev.key) && state.data[Number(ev.key) - 1]) {
           ev.preventDefault();
@@ -434,6 +455,18 @@ function bindControls() {
     });
   });
   $('#helpBtn').addEventListener('click', () => toggleSheet(true));
+  if (ui.connBtn) ui.connBtn.addEventListener('click', () => toggleConnections());
+  if (ui.practiceBtn) ui.practiceBtn.addEventListener('click', openPractice);
+  if (ui.exportBtn) ui.exportBtn.addEventListener('click', openExport);
+  if (ui.exportSheet) {
+    $('#exportClose').addEventListener('click', closeExport);
+    $('#exportCopy').addEventListener('click', copyExport);
+    $('#exportPrint').addEventListener('click', () => window.print());
+    $('#exportDownload').addEventListener('click', downloadExport);
+    ui.exportSheet.addEventListener('click', ev => {
+      if (ev.target === ui.exportSheet) closeExport();
+    });
+  }
   $('#sheetClose').addEventListener('click', () => toggleSheet(false));
   ui.sheet.addEventListener('click', ev => {
     if (ev.target === ui.sheet) toggleSheet(false);
@@ -490,4 +523,153 @@ function askFromNotes(question, d) {
   }
   const values = best.parts.length ? ' ' + best.parts.map(p => p[0] + ': ' + p[1] + '.').join(' ') : '';
   return best.label + '. ' + best.say + values;
+}
+
+
+function mountConnections(d) {
+  if (!ui.connMount || !ui.connBtn) return;
+  const all = window.CONNECTIONS || [];
+  const mine = all.filter(c => (c.diagrams || []).indexOf(d.id) >= 0);
+  ui.connMount.textContent = '';
+  ui.connBtn.hidden = mine.length === 0;
+  ui.connBtn.textContent = 'Connections (' + mine.length + ')';
+  if (!mine.length) {
+    ui.connMount.hidden = true;
+    return;
+  }
+  const head = document.createElement('p');
+  head.className = 'mono conn-head';
+  head.textContent = 'This diagram, seen next to others';
+  const list = document.createElement('ul');
+  list.className = 'conn-list';
+  mine.forEach(c => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'conn-item';
+    const t = document.createElement('span');
+    t.className = 'conn-title';
+    t.textContent = c.title;
+    const w = document.createElement('span');
+    w.className = 'conn-why';
+    w.textContent = c.why_for_teacher_and_judge || '';
+    b.append(t, w);
+    b.addEventListener('click', () => speak(c.title + '. ' + c.spoken));
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  ui.connMount.append(head, list);
+}
+
+function toggleConnections(force) {
+  if (!ui.connMount || ui.connMount.hidden === false && force === undefined) {
+    if (ui.connMount) ui.connMount.hidden = true;
+    return;
+  }
+  const open = force === undefined ? ui.connMount.hidden : !!force;
+  ui.connMount.hidden = !open;
+  if (open) {
+    const first = ui.connMount.querySelector('.conn-item');
+    if (first) first.focus();
+  }
+}
+
+function mountPractice(d) {
+  if (!ui.examMount || !window.DVExam) return;
+  ui.examMount.textContent = '';
+  ui.exam = null;
+  if (!d.elements || d.elements.length < 2) {
+    if (ui.practiceBtn) ui.practiceBtn.hidden = true;
+    return;
+  }
+  if (ui.practiceBtn) ui.practiceBtn.hidden = false;
+  ui.exam = window.DVExam.createExamMode({
+    mount: ui.examMount,
+    diagram: d,
+    speech: ui.voice,
+    onExit: () => $('#stage').focus(),
+    onJumpToPart: id => {
+      const at = d.elements.findIndex(el => el.id === id);
+      if (at >= 0) focusTo(at);
+    }
+  });
+}
+
+function openPractice() {
+  if (!ui.exam) return;
+  ui.examMount.hidden = false;
+  ui.exam.open();
+}
+
+function buildExportText(d) {
+  const lines = [];
+  lines.push('DIAGRAMVOICE: TAKE THIS DIAGRAM HOME');
+  lines.push('');
+  lines.push(d.title);
+  if (d.sdg) lines.push(d.sdg);
+  if (d.teaching) lines.push(d.teaching);
+  lines.push('');
+  lines.push('PARTS, IN TEACHING ORDER');
+  lines.push('');
+  d.elements.forEach((el, i) => {
+    lines.push((i + 1) + '. ' + el.label);
+    if (el.say) lines.push('   ' + el.say);
+    (el.parts || []).forEach(row => {
+      lines.push('   ' + row[0] + ': ' + row[1]);
+    });
+    lines.push('');
+  });
+  if (d.facts && d.facts.length) {
+    lines.push('FACTS TO REMEMBER');
+    lines.push('');
+    d.facts.forEach(f => lines.push('- ' + f));
+    lines.push('');
+  }
+  if (d.terms && d.terms.length) {
+    lines.push('WORDS');
+    lines.push('');
+    d.terms.forEach(t => {
+      const word = Array.isArray(t) ? t[0] : (t.term || t.word || '');
+      const meaning = Array.isArray(t) ? t[1] : (t.meaning || t.definition || '');
+      lines.push('- ' + word + ': ' + meaning);
+    });
+    lines.push('');
+  }
+  lines.push('Prepared with DiagramVoice. Diagram descriptions follow the NCERT textbook for this chapter.');
+  return lines.join('\n');
+}
+
+function openExport() {
+  const d = state.data[state.di];
+  if (!d || !ui.exportSheet) return;
+  ui.exportText.textContent = buildExportText(d);
+  ui.exportSheet.hidden = false;
+  ui.exportText.focus();
+}
+
+function closeExport() {
+  if (ui.exportSheet) ui.exportSheet.hidden = true;
+}
+
+function copyExport() {
+  const text = ui.exportText ? ui.exportText.textContent : '';
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text);
+  }
+}
+
+function downloadExport() {
+  const d = state.data[state.di];
+  const text = ui.exportText ? ui.exportText.textContent : '';
+  if (!text) return;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (d ? d.id : 'diagram') + '-take-home.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
