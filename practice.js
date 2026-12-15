@@ -76,15 +76,16 @@ function generateRound(diagram, { seed = 0, count = 10 } = {}) {
   const parts = diagram.parts || [];
   if (!parts.length) return [];
   const random = makeRandom(hashSeed(diagram.id || diagram.title) + seed);
-  const kinds = ['count'];
+  const kinds = [];
   if (parts.length >= 2) {
     kinds.push('description');
     if (parts.some((part) => part.does)) kinds.push('job');
   }
   if (parts.length >= 3) kinds.push('position');
+  if (!kinds.length) kinds.push('count');
 
   const sequence = [kinds[0]];
-  const repeating = kinds.slice(1);
+  const repeating = kinds.slice(1).concat(kinds);
   let cursor = 0;
   while (sequence.length < count) {
     sequence.push(repeating.length ? repeating[cursor % repeating.length] : kinds[0]);
@@ -244,8 +245,10 @@ function createExamMode({ mount, diagram, speech, onExit, onJumpToPart }) {
     if (!item) return;
     item.options.forEach((option, position) => {
       const row = document.createElement('li');
-      const node = element('button', 'dv-exam-option', `${position + 1}. ${option.label}`);
+      const node = element('button', 'dv-exam-option');
       node.type = 'button';
+      node.setAttribute('aria-label', `Option ${position + 1}: ${option.label}`);
+      node.append(element('span', 'dv-exam-key', String(position + 1)), element('span', 'dv-exam-label', option.label));
       node.dataset.index = String(position);
       if (phase !== 'question') node.setAttribute('aria-disabled', 'true');
       row.append(node);
@@ -294,7 +297,7 @@ function createExamMode({ mount, diagram, speech, onExit, onJumpToPart }) {
     const opening = stored
       ? `Practice check. Last time you got ${numberWord(stored.correct)} out of ${numberWord(stored.total)}. Question one of ${numberWord(questions.length)}.`
       : `Practice check. ${startWord(countWord(questions.length))} on the ${diagram.title}. Question one of ${numberWord(questions.length)}.`;
-    announce(`Question 1 of ${questions.length}`);
+    announce('');
     speak(`${opening} ${currentQuestion() ? questionSpeech(currentQuestion()) : ''}`);
     focusFirstOption();
   }
@@ -339,7 +342,7 @@ function createExamMode({ mount, diagram, speech, onExit, onJumpToPart }) {
       phase = 'question';
       render();
       const item = currentQuestion();
-      announce(`Question ${index + 1} of ${questions.length}`);
+      announce('');
       speak(`Question ${numberWord(index + 1)}. ${item ? questionSpeech(item) : ''}`);
       focusFirstOption();
       return;
