@@ -233,6 +233,7 @@ function impBuild(svg, name) {
   const raw = name ? name.replace(/\.svg$/i, '') : '';
   const pretty = raw.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
   const title = pretty ? pretty.charAt(0).toUpperCase() + pretty.slice(1) : 'Imported diagram';
+  const inkBox = impUnionBox(parts.map(p => p.box), parts.map((_, i) => i));
   return {
     id: 'imported-' + impHash(title + elements.length + Math.round(frame.w)),
     title: title,
@@ -242,6 +243,7 @@ function impBuild(svg, name) {
     facts: [],
     terms: [],
     generated: true,
+    frameBox: { x: inkBox.x, y: inkBox.y, w: inkBox.w, h: inkBox.h },
     base: [],
     parts: elements,
     elements: elements
