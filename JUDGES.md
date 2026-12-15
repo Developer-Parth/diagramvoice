@@ -16,7 +16,7 @@ We could not find an accessible tool that lets a blind student answer a diagram 
 - A question panel that answers only from the diagram's recorded facts and refuses outside them, offering something it can answer instead.
 - A practice check of ten questions generated from the same data, marked instantly and offline, whose score leads back to the part you missed.
 - A take-home sheet: the whole diagram as plain text in teaching order, for a screen reader or a braille printer.
-- An import path: drop any labelled SVG diagram, including one we have never seen, and it becomes explorable from its own labels and shapes. The descriptions are generated from the drawing, say so out loud, and admit they cannot know what a part does. `examples/kirchhoff-circuit.svg` is a real Wikimedia Commons circuit used to prove it.
+- An import path: drop any labelled SVG diagram, including one we have never seen, and it becomes explorable from its own labels and shapes. The descriptions are generated from the drawing, say so out loud, and admit they cannot know what a part does. `examples/examples/kirchhoff-circuit.svg` is a real Wikimedia Commons circuit used to prove it.
 
 **What is not finished, and we will say so first.** The import reads SVG only, not photos or PNGs, because text recognition is not something this page does. On an imported diagram the check is a layout check, not a science check, and it is named that way. The question panel answers only from the seven prepared diagrams. The keyboard and screen-reader flow has been tested by us, not yet with a blind student. There is no voice input.
 
