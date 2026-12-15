@@ -156,7 +156,7 @@ function drawStage(d) {
 }
 
 function spaceLabels() {
-  const gap = 4;
+  const gap = 14;
   const items = [];
   Array.from(ui.svg.querySelectorAll('text')).forEach(t => {
     let b;
