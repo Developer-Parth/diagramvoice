@@ -30,3 +30,7 @@ Written for the HAILM Hackathon disclosure requirement. Everything below is fact
 
 - All student data stays in the browser. A practice score is kept in `localStorage` under `dv-exam-<diagram>`, on that device only. Nothing is sent anywhere, there is no account, and there is no analytics.
 - The optional model key, if a teacher adds one, is stored in that browser only. With no key the question panel answers from the diagram's own recorded facts.
+
+## The example diagram in the repo
+
+`examples/kirchhoff-circuit.svg` is a real external file, not ours: "Kirchhoff-example-circuit-loops.svg" by MikeRun, CC BY-SA 4.0, from Wikimedia Commons, stored unchanged with its licence and source in `examples/CREDITS.md`. It exists so the import path can be shown on a drawing we did not author. The generated descriptions of that drawing are ours, and they are marked as generated wherever they appear.
