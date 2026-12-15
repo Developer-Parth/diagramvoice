@@ -221,7 +221,9 @@ function impBuild(svg, name) {
       facts: [],
       relations: near,
       aliases: [],
-      parts: [['Where', where], ['Shape', shape], ['Size', size], ['Nearest', near.join('; ') || 'nothing close']],
+      parts: shape === 'label'
+        ? [['Where', where], ['Nearest', near.join('; ') || 'nothing close']]
+        : [['Where', where], ['Shape', shape], ['Size', size], ['Nearest', near.join('; ') || 'nothing close']],
       draw: [],
       nodes: p.nodes.map(n => n.cloneNode(true)),
       box: p.box
