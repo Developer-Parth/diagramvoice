@@ -64,6 +64,15 @@
     <div class="level"><span id="levelFill"></span></div>
     <button class="ghost" type="button" id="repeatBtn">Say it again</button>
 
+    <div class="actions">
+      <button class="ghost" type="button" id="connBtn">Connections</button>
+      <button class="ghost" type="button" id="practiceBtn">Practice check</button>
+      <button class="ghost" type="button" id="exportBtn">Take it home</button>
+    </div>
+
+    <div class="conn" id="connMount" hidden></div>
+    <div class="exam" id="examMount" hidden></div>
+
     <p class="ask-hint">Press <kbd>A</kbd> to ask about this diagram. The answer is spoken, and the text stays on screen.</p>
     <div class="ask" id="askMount"></div>
   </aside>
@@ -83,6 +92,9 @@
       <dt><kbd>enter</kbd></dt><dd>read the measured values of this part</dd>
       <dt>number keys</dt><dd>switch diagram</dd>
       <dt><kbd>A</kbd></dt><dd>jump to the question field</dd>
+      <dt><kbd>C</kbd></dt><dd>connections with other diagrams</dd>
+      <dt><kbd>E</kbd></dt><dd>practice check on this diagram</dd>
+      <dt><kbd>P</kbd></dt><dd>take this diagram home as text</dd>
       <dt><kbd>S</kbd></dt><dd>stop speaking</dd>
       <dt><kbd>H</kbd></dt><dd>open this list, <kbd>esc</kbd> closes it</dd>
     </dl>
@@ -101,7 +113,25 @@
   </div>
 </div>
 
+<div class="sheet" id="exportSheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="sheet-head">
+      <h2 id="exportTitle">Take it home</h2>
+      <button class="icon-btn" type="button" id="exportClose" aria-label="Close">Close</button>
+    </div>
+    <p class="sheet-note">This diagram as plain text, in the order a teacher would teach it. Any screen reader can read it, and it prints to a braille embosser.</p>
+    <div class="actions">
+      <button class="ghost" type="button" id="exportCopy">Copy the text</button>
+      <button class="ghost" type="button" id="exportPrint">Print</button>
+      <button class="ghost" type="button" id="exportDownload">Save as a text file</button>
+    </div>
+    <pre class="export-text" id="exportText" tabindex="0"></pre>
+  </div>
+</div>
+
 <script src="ask-panel.js"></script>
+<script src="practice.js"></script>
+<script src="connections.js"></script>
 <script src="data/content.js"></script>
 <script src="data/geometry.js"></script>
 <script src="app.js"></script>
