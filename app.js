@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', boot);
 function boot() {
   ui.picker = $('#pickerList');
   ui.svg = $('#diagramSvg');
+  ui.frame = $('.frame');
   ui.title = $('#diagramTitle');
   ui.note = $('#diagramNote');
   ui.judge = $('#diagramJudge');
@@ -30,6 +31,7 @@ function boot() {
   if (state.data.length) loadDiagram(0, false);
   bindKeys();
   bindPointer();
+  window.addEventListener('resize', sizeStage);
   bindControls();
   primeVoice();
 }
@@ -154,9 +156,29 @@ function fitStage() {
   let bb;
   try { bb = ui.svg.getBBox(); } catch (err) { return; }
   if (!bb || !bb.width || !bb.height) return;
-  const pad = 20;
+  const pad = 14;
   const box = [bb.x - pad, bb.y - pad, bb.width + pad * 2, bb.height + pad * 2].map(n => Math.round(n));
   ui.svg.setAttribute('viewBox', box.join(' '));
+  sizeStage();
+  requestAnimationFrame(sizeStage);
+}
+
+function sizeStage() {
+  if (!ui.frame || !ui.svg) return;
+  const box = (ui.svg.getAttribute('viewBox') || '').split(' ').map(Number);
+  if (box.length !== 4 || !box[2] || !box[3]) return;
+  const aspect = box[2] / box[3];
+  const availW = ui.frame.clientWidth - 24;
+  const availH = ui.frame.clientHeight - 24;
+  if (availW <= 0 || availH <= 0) return;
+  let w = availW;
+  let h = w / aspect;
+  if (h > availH) {
+    h = availH;
+    w = h * aspect;
+  }
+  ui.svg.style.width = Math.round(w) + 'px';
+  ui.svg.style.height = Math.round(h) + 'px';
 }
 
 function shape(op) {
