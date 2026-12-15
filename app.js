@@ -142,11 +142,17 @@ function loadDiagram(i, say = true) {
     li.firstChild.classList.toggle('is-on', n === i);
   });
   drawStage(d);
-  focusTo(0, false);
+  focusTo(firstRealPart(d), false);
   mountAsk(d);
   mountConnections(d);
   mountPractice(d);
   if (say) speak((d.opening ? d.opening + ' ' : '') + spokenLine(d, 0));
+}
+
+function firstRealPart(d) {
+  if (!d.generated || !d.elements) return 0;
+  const at = d.elements.findIndex(el => el.label && el.label.indexOf('An unlabelled') !== 0);
+  return at < 0 ? 0 : at;
 }
 
 function drawStage(d) {
@@ -257,7 +263,7 @@ function fitStage() {
   let bb;
   try { bb = ui.svg.getBBox(); } catch (err) { return; }
   if (!bb || !bb.width || !bb.height) return;
-  const pad = 14;
+  const pad = 26;
   const box = [bb.x - pad, bb.y - pad, bb.width + pad * 2, bb.height + pad * 2].map(n => Math.round(n));
   ui.svg.setAttribute('viewBox', box.join(' '));
   sizeStage();
