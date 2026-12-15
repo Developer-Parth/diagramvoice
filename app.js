@@ -99,6 +99,8 @@ async function offerJsonData() {
 
 function renderPicker() {
   ui.picker.textContent = '';
+  const foot = document.querySelector('.picker-foot');
+  if (foot) foot.textContent = 'Press 1 to ' + state.data.length + ' to switch.';
   state.data.forEach((d, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -149,7 +151,43 @@ function drawStage(d) {
     el.draw.forEach(op => g.appendChild(shape(op)));
     ui.svg.appendChild(g);
   });
+  spaceLabels();
   fitStage();
+}
+
+function spaceLabels() {
+  const gap = 4;
+  const items = [];
+  Array.from(ui.svg.querySelectorAll('text')).forEach(t => {
+    let b;
+    try { b = t.getBBox(); } catch (err) { return; }
+    if (!b || !b.width) return;
+    items.push({ t: t, x: b.x, y: b.y, w: b.width, h: b.height, y0: Number(t.getAttribute('y')) || b.y, shift: 0 });
+  });
+  if (items.length < 2) return;
+  items.sort((p, q) => p.y - q.y);
+  const placed = [];
+  items.forEach(it => {
+    for (let guard = 0; guard < 16; guard++) {
+      const clash = placed.find(p =>
+        it.y + it.shift < p.bottom + gap && it.y + it.shift + it.h > p.top - gap &&
+        it.x < p.right + gap && it.x + it.w > p.left - gap);
+      if (!clash) break;
+      it.shift = clash.bottom + gap - it.y;
+    }
+    if (it.shift) {
+      it.t.setAttribute('y', String(Math.round((it.y0 + it.shift) * 10) / 10));
+      const cx = Math.round(it.x + it.w / 2);
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('class', 'leader');
+      line.setAttribute('x1', String(cx));
+      line.setAttribute('y1', String(Math.round(it.y0 + 2)));
+      line.setAttribute('x2', String(cx));
+      line.setAttribute('y2', String(Math.round(it.y0 + it.shift - 2)));
+      if (it.t.parentNode) it.t.parentNode.insertBefore(line, it.t);
+    }
+    placed.push({ top: it.y + it.shift, bottom: it.y + it.shift + it.h, left: it.x, right: it.x + it.w });
+  });
 }
 
 function fitStage() {
