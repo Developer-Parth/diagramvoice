@@ -156,37 +156,83 @@ function drawStage(d) {
 }
 
 function spaceLabels() {
-  const gap = 4;
+  const gapX = 18;
+  const gapY = 4;
   const items = [];
   Array.from(ui.svg.querySelectorAll('text')).forEach(t => {
     let b;
     try { b = t.getBBox(); } catch (err) { return; }
     if (!b || !b.width) return;
-    items.push({ t: t, x: b.x, y: b.y, w: b.width, h: b.height, y0: Number(t.getAttribute('y')) || b.y, shift: 0 });
+    let box = null;
+    const g = t.parentNode;
+    if (g && g.children) {
+      let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+      Array.from(g.children).forEach(k => {
+        if (k === t || k.tagName === 'text' || k.classList.contains('leader')) return;
+        let kb;
+        try { kb = k.getBBox(); } catch (err) { return; }
+        if (!kb || (!kb.width && !kb.height)) return;
+        x1 = Math.min(x1, kb.x); y1 = Math.min(y1, kb.y);
+        x2 = Math.max(x2, kb.x + kb.width); y2 = Math.max(y2, kb.y + kb.height);
+      });
+      if (x1 !== Infinity) box = { x1: x1, y1: y1, x2: x2, y2: y2 };
+    }
+    items.push({
+      t: t, x: b.x, y: b.y, w: b.width, h: b.height,
+      x0: Number(t.getAttribute('x')) || b.x,
+      y0: Number(t.getAttribute('y')) || b.y,
+      box: box, dx: 0, dy: 0
+    });
   });
   if (items.length < 2) return;
   items.sort((p, q) => p.y - q.y);
+  const cap = Math.round((items[0].h || 12) + 6);
   const placed = [];
-  items.forEach(it => {
-    for (let guard = 0; guard < 16; guard++) {
-      const clash = placed.find(p =>
-        it.y + it.shift < p.bottom + gap && it.y + it.shift + it.h > p.top - gap &&
-        it.x < p.right + gap && it.x + it.w > p.left - gap);
-      if (!clash) break;
-      it.shift = clash.bottom + gap - it.y;
+  const hits = (it, dx, dy) => placed.find(p =>
+    it.x + dx < p.right + gapX && it.x + dx + it.w > p.left - gapX &&
+    it.y + dy < p.bottom + gapY && it.y + dy + it.h > p.top - gapY);
+  const search = (it, stepMax, spread) => {
+    for (let step = 1; step <= stepMax; step++) {
+      const dy = Math.min(cap, step * 7);
+      const offs = [0, spread * step, -spread * step, spread * step * 2, -spread * step * 2];
+      for (let k = 0; k < offs.length; k++) {
+        if (!hits(it, offs[k], dy)) return { dx: offs[k], dy: dy };
+      }
     }
-    if (it.shift) {
-      it.t.setAttribute('y', String(Math.round((it.y0 + it.shift) * 10) / 10));
-      const cx = Math.round(it.x + it.w / 2);
+    return null;
+  };
+  items.forEach(it => {
+    if (hits(it, 0, 0)) {
+      let found = search(it, 6, 12);
+      if (!found) {
+        it.t.setAttribute('font-size', '9.5');
+        let nb;
+        try { nb = it.t.getBBox(); } catch (err) { nb = null; }
+        if (nb && nb.width) { it.x = nb.x; it.y = nb.y; it.w = nb.width; it.h = nb.height; }
+        found = search(it, 6, 14);
+      }
+      if (found) { it.dx = found.dx; it.dy = found.dy; }
+    }
+    if (it.dx || it.dy) {
+      it.t.setAttribute('x', String(Math.round((it.x0 + it.dx) * 10) / 10));
+      it.t.setAttribute('y', String(Math.round((it.y0 + it.dy) * 10) / 10));
+      const lx = it.x + it.dx + it.w / 2;
+      let px = lx, py = it.y0 + it.dy;
+      if (it.box) {
+        px = Math.max(it.box.x1, Math.min(it.box.x2, lx));
+        py = (it.y + it.dy + it.h / 2) < (it.box.y1 + it.box.y2) / 2 ? it.box.y1 : it.box.y2;
+      }
+      const below = py > it.y + it.dy + it.h / 2;
+      const ly = below ? it.y + it.dy : it.y + it.dy + it.h;
       const line = document.createElementNS(NS, 'line');
       line.setAttribute('class', 'leader');
-      line.setAttribute('x1', String(cx));
-      line.setAttribute('y1', String(Math.round(it.y0 + 2)));
-      line.setAttribute('x2', String(cx));
-      line.setAttribute('y2', String(Math.round(it.y0 + it.shift - 2)));
+      line.setAttribute('x1', String(Math.round(lx)));
+      line.setAttribute('y1', String(Math.round(ly)));
+      line.setAttribute('x2', String(Math.round(px)));
+      line.setAttribute('y2', String(Math.round(py)));
       if (it.t.parentNode) it.t.parentNode.insertBefore(line, it.t);
     }
-    placed.push({ top: it.y + it.shift, bottom: it.y + it.shift + it.h, left: it.x, right: it.x + it.w });
+    placed.push({ top: it.y + it.dy, bottom: it.y + it.dy + it.h, left: it.x + it.dx, right: it.x + it.dx + it.w });
   });
 }
 
