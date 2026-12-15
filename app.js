@@ -41,7 +41,8 @@ function readDiagrams() {
 
 function normDiagram(d, i) {
   const geo = (window.GEOMETRY && window.GEOMETRY[d.id]) || {};
-  return {
+  const parts = (d.parts || d.elements || []).map((e, n) => normElement(e, n, geo.parts || {}));
+  return Object.assign({}, d, {
     id: d.id || 'diagram-' + (i + 1),
     title: d.title || d.name || 'Diagram ' + (i + 1),
     note: d.note || d.summary || '',
@@ -49,20 +50,29 @@ function normDiagram(d, i) {
     sdg: d.sdg4_line || '',
     teaching: d.teaching_line_for_judge || '',
     opening: d.opening_narration || '',
+    facts: d.facts || [],
+    terms: d.terms || [],
     base: geo.base || [],
-    elements: (d.parts || d.elements || []).map((e, n) => normElement(e, n, geo.parts || {}))
-  };
+    parts,
+    elements: parts
+  });
 }
 
 function normElement(e, i, draws) {
   const rows = e.parts || e.values || e.details || (e.function ? [['What it does', e.function]] : []);
-  return {
+  const say = e.spoken || e.say || e.description || e.text || '';
+  return Object.assign({}, e, {
     id: e.id || 'part-' + (i + 1),
     label: e.label || e.name || e.title || 'Part ' + (i + 1),
-    say: e.spoken || e.say || e.description || e.text || '',
+    say,
+    spoken: say,
+    does: e.function || e.does || '',
+    facts: e.facts || [],
+    relations: e.relations || [],
+    aliases: e.aliases || [],
     parts: rows,
     draw: draws[e.id] || e.draw || []
-  };
+  });
 }
 
 async function offerJsonData() {
