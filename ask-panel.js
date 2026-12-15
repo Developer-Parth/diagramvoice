@@ -284,8 +284,9 @@ class Speech {
   }
 
   loadRate() {
-    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (typeof window === 'undefined') return;
     try {
+      if (!window.localStorage) return;
       const saved = Number(window.localStorage.getItem(RATE_KEY));
       if (saved) this.rate = Math.min(RATE_MAX, Math.max(RATE_MIN, saved));
     } catch (error) {
@@ -296,7 +297,7 @@ class Speech {
   setRate(rate) {
     this.rate = Math.min(RATE_MAX, Math.max(RATE_MIN, Number(rate) || RATE_DEFAULT));
     try {
-      window.localStorage.setItem(RATE_KEY, String(this.rate));
+      if (window.localStorage) window.localStorage.setItem(RATE_KEY, String(this.rate));
     } catch (error) {
       return this.rate;
     }
