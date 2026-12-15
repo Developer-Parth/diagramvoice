@@ -118,8 +118,9 @@ function renderPicker() {
     b.type = 'button';
     b.className = 'picker-item' + (i === state.di ? ' is-on' : '');
     b.dataset.di = String(i);
+    const under = d.subject || (d.generated ? 'Imported diagram, generated descriptions' : '');
     b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="name">' + esc(d.title) +
-      '<span class="what">' + esc(d.subject) + '</span></span>';
+      '<span class="what">' + esc(under) + '</span></span>';
     b.addEventListener('click', () => loadDiagram(i));
     li.appendChild(b);
     ui.picker.appendChild(li);
