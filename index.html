@@ -33,6 +33,11 @@
     <h2 class="picker-head">Diagrams</h2>
     <ol class="picker-list" id="pickerList"></ol>
     <p class="picker-foot">Press 1 to switch.</p>
+    <div class="import">
+      <button class="ghost" type="button" id="importBtn">Bring a diagram</button>
+      <input id="importInput" type="file" accept=".svg,image/svg+xml" hidden>
+      <p class="mono import-note" id="importNote">An SVG file. It reads the labels and the shapes, and says so where it cannot know more.</p>
+    </div>
   </nav>
 
   <section class="stage" id="stage" tabindex="-1" aria-label="Diagram">
@@ -131,6 +136,7 @@
 </div>
 
 <script src="ask-panel.js"></script>
+<script src="import.js"></script>
 <script src="practice.js"></script>
 <script src="connections.js"></script>
 <script src="data/content.js"></script>
