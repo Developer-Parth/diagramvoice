@@ -1,0 +1,367 @@
+const { createAskPanel, createLocalEngine, createModelEngine, createFallbackEngine, Speech, isTypingTarget } = window.DVAsk;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s, r = document) => r.querySelector(s);
+
+const state = { di: 0, fi: 0, rate: 1, voice: null, data: [] };
+const ui = {};
+
+document.addEventListener('DOMContentLoaded', boot);
+
+function boot() {
+  ui.picker = $('#pickerList');
+  ui.svg = $('#diagramSvg');
+  ui.title = $('#diagramTitle');
+  ui.note = $('#diagramNote');
+  ui.judge = $('#diagramJudge');
+  ui.index = $('#focusIndex');
+  ui.label = $('#focusLabel');
+  ui.say = $('#focusSay');
+  ui.parts = $('#focusParts');
+  ui.level = $('#levelFill');
+  ui.askMount = $('#askMount');
+  ui.panel = null;
+  ui.voice = new Speech();
+  ui.voiceOn = true;
+  ui.sheet = $('#helpSheet');
+  ui.repeat = $('#repeatBtn');
+  state.data = readDiagrams();
+  if (!state.data.length) offerJsonData();
+  renderPicker();
+  if (state.data.length) loadDiagram(0, false);
+  bindKeys();
+  bindPointer();
+  bindControls();
+  primeVoice();
+}
+
+function readDiagrams() {
+  const raw = window.DIAGRAMS || (window.CONTENT && window.CONTENT.diagrams) || [];
+  return raw.map(normDiagram);
+}
+
+function normDiagram(d, i) {
+  const geo = (window.GEOMETRY && window.GEOMETRY[d.id]) || {};
+  return {
+    id: d.id || 'diagram-' + (i + 1),
+    title: d.title || d.name || 'Diagram ' + (i + 1),
+    note: d.note || d.summary || '',
+    subject: d.subject_source || d.subject || d.topic || '',
+    sdg: d.sdg4_line || '',
+    teaching: d.teaching_line_for_judge || '',
+    opening: d.opening_narration || '',
+    base: geo.base || [],
+    elements: (d.parts || d.elements || []).map((e, n) => normElement(e, n, geo.parts || {}))
+  };
+}
+
+function normElement(e, i, draws) {
+  const rows = e.parts || e.values || e.details || (e.function ? [['What it does', e.function]] : []);
+  return {
+    id: e.id || 'part-' + (i + 1),
+    label: e.label || e.name || e.title || 'Part ' + (i + 1),
+    say: e.spoken || e.say || e.description || e.text || '',
+    parts: rows,
+    draw: draws[e.id] || e.draw || []
+  };
+}
+
+async function offerJsonData() {
+  try {
+    const [cr, gr] = await Promise.all([
+      fetch('data/content.json', { cache: 'no-store' }),
+      fetch('data/geometry.json', { cache: 'no-store' })
+    ]);
+    if (!cr.ok) return;
+    const content = await cr.json();
+    const geometry = gr.ok ? await gr.json() : {};
+    window.GEOMETRY = geometry;
+    const list = Array.isArray(content) ? content : content.diagrams;
+    if (!Array.isArray(list) || !list.length) return;
+    state.data = list.map(normDiagram);
+    renderPicker();
+    loadDiagram(0, true);
+  } catch (err) {
+    return;
+  }
+}
+
+function renderPicker() {
+  ui.picker.textContent = '';
+  state.data.forEach((d, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'picker-item' + (i === state.di ? ' is-on' : '');
+    b.dataset.di = String(i);
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="name">' + esc(d.title) +
+      '<span class="what">' + esc(d.subject) + '</span></span>';
+    b.addEventListener('click', () => loadDiagram(i));
+    li.appendChild(b);
+    ui.picker.appendChild(li);
+  });
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function loadDiagram(i, say = true) {
+  if (!state.data[i]) return;
+  state.di = i;
+  state.fi = 0;
+  const d = state.data[i];
+  ui.title.textContent = d.title;
+  ui.note.textContent = d.note;
+  ui.judge.textContent = [d.sdg, d.teaching].filter(Boolean).join(' ');
+  Array.from(ui.picker.children).forEach((li, n) => {
+    li.firstChild.classList.toggle('is-on', n === i);
+  });
+  drawStage(d);
+  focusTo(0, false);
+  mountAsk(d);
+  if (say) speak((d.opening ? d.opening + ' ' : '') + spokenLine(d, 0));
+}
+
+function drawStage(d) {
+  ui.svg.textContent = '';
+  if (d.base && d.base.length) {
+    const b = document.createElementNS(NS, 'g');
+    b.setAttribute('class', 'base');
+    d.base.forEach(op => b.appendChild(shape(op)));
+    ui.svg.appendChild(b);
+  }
+  d.elements.forEach((el, i) => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'el');
+    g.dataset.i = String(i);
+    el.draw.forEach(op => g.appendChild(shape(op)));
+    ui.svg.appendChild(g);
+  });
+}
+
+function shape(op) {
+  const node = document.createElementNS(NS, op.t);
+  const map = ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'w', 'h', 'd', 'points', 'width', 'height'];
+  if (op.t === 'rect') {
+    node.setAttribute('x', op.x);
+    node.setAttribute('y', op.y);
+    node.setAttribute('width', op.w);
+    node.setAttribute('height', op.h);
+    if (op.rx) node.setAttribute('rx', op.rx);
+  } else if (op.t === 'text') {
+    node.setAttribute('x', op.x);
+    node.setAttribute('y', op.y);
+    node.setAttribute('text-anchor', op.anchor || 'start');
+    node.textContent = op.s;
+    node.setAttribute('class', op.cls || 'note');
+    return node;
+  } else {
+    map.forEach(k => {
+      if (op[k] !== undefined && !(op.t === 'rect' && ['x', 'y'].includes(k))) {
+        node.setAttribute(k, op[k]);
+      }
+    });
+  }
+  if (op.cls) node.setAttribute('class', op.cls);
+  return node;
+}
+
+function focusTo(i, say = true) {
+  const d = state.data[state.di];
+  if (!d) return;
+  const n = d.elements.length;
+  state.fi = (i + n) % n;
+  Array.from(ui.svg.children).forEach((g, k) => {
+    g.classList.toggle('is-on', k === state.fi);
+  });
+  const el = d.elements[state.fi];
+  ui.index.textContent = (state.fi + 1) + ' of ' + n;
+  ui.label.textContent = el.label;
+  ui.say.textContent = el.say;
+  ui.parts.textContent = '';
+  el.parts.forEach(pair => {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = pair[0];
+    dd.textContent = pair[1];
+    ui.parts.appendChild(dt);
+    ui.parts.appendChild(dd);
+  });
+  if (say) speak(spokenLine(d, state.fi));
+}
+
+function spokenLine(d, i) {
+  const el = d.elements[i];
+  return el.label + '. ' + el.say + ' ' + (i + 1) + ' of ' + d.elements.length + '.';
+}
+
+function valuesLine(d, i) {
+  const el = d.elements[i];
+  if (!el.parts.length) return el.say;
+  return el.parts.map(p => p[0] + ': ' + p[1] + '.').join(' ');
+}
+
+function speak(text) {
+  if (!text || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = state.rate;
+  u.pitch = 1;
+  if (state.voice) u.voice = state.voice;
+  u.onstart = () => document.body.classList.add('is-speaking');
+  u.onboundary = ev => {
+    const p = text.length ? Math.min(1, ev.charIndex / text.length) : 0;
+    ui.level.style.width = (p * 100).toFixed(1) + '%';
+  };
+  u.onend = () => {
+    document.body.classList.remove('is-speaking');
+    ui.level.style.width = '0%';
+  };
+  window.speechSynthesis.speak(u);
+}
+
+function primeVoice() {
+  if (!window.speechSynthesis) return;
+  const pick = () => {
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return;
+    const wants = ['en-IN', 'en-GB', 'en-US'];
+    for (const tag of wants) {
+      const hit = voices.find(v => v.lang && v.lang.toLowerCase().indexOf(tag.toLowerCase()) === 0 && v.localService);
+      if (hit) { state.voice = hit; return; }
+    }
+    state.voice = voices.find(v => v.lang && v.lang.indexOf('en') === 0) || voices[0];
+  };
+  pick();
+  window.speechSynthesis.addEventListener('voiceschanged', pick);
+}
+
+function bindKeys() {
+  document.addEventListener('keydown', ev => {
+    const t = ev.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
+      if (ev.key === 'Escape') t.blur();
+      return;
+    }
+    const d = state.data[state.di];
+    if (!d) return;
+    switch (ev.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        ev.preventDefault(); focusTo(state.fi + 1); break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        ev.preventDefault(); focusTo(state.fi - 1); break;
+      case 'Home':
+        ev.preventDefault(); focusTo(0); break;
+      case 'End':
+        ev.preventDefault(); focusTo(d.elements.length - 1); break;
+      case ' ':
+      case 'Spacebar':
+        ev.preventDefault(); speak(spokenLine(d, state.fi)); break;
+      case 'Enter':
+        ev.preventDefault(); speak(valuesLine(d, state.fi)); break;
+      case '?':
+        ev.preventDefault(); toggleSheet(true); break;
+      case 'm':
+      case 'M':
+        ev.preventDefault(); toggleVoice(); break;
+      case 'h':
+      case 'H':
+        ev.preventDefault(); toggleSheet(true); break;
+      case 'Escape':
+        if (ui.panel && ui.panel.close) ui.panel.close();
+        toggleSheet(false); break;
+      case 's':
+      case 'S':
+        window.speechSynthesis && window.speechSynthesis.cancel(); break;
+      case 'a':
+      case 'A':
+        ev.preventDefault(); if (ui.panel) ui.panel.open(); break;
+      default:
+        if (/^[1-9]$/.test(ev.key) && state.data[Number(ev.key) - 1]) {
+          ev.preventDefault();
+          loadDiagram(Number(ev.key) - 1);
+        }
+    }
+  });
+}
+
+function bindPointer() {
+  ui.svg.addEventListener('click', ev => {
+    const g = ev.target.closest('g.el');
+    if (g) focusTo(Number(g.dataset.i));
+  });
+  ui.repeat.addEventListener('click', () => {
+    const d = state.data[state.di];
+    if (d) speak(spokenLine(d, state.fi));
+  });
+}
+
+function bindControls() {
+  Array.from(document.querySelectorAll('.speed-btn')).forEach(b => {
+    b.addEventListener('click', () => {
+      state.rate = Number(b.dataset.rate);
+      Array.from(document.querySelectorAll('.speed-btn')).forEach(x => x.classList.toggle('is-on', x === b));
+      const d = state.data[state.di];
+      if (d) speak(spokenLine(d, state.fi));
+    });
+  });
+  $('#helpBtn').addEventListener('click', () => toggleSheet(true));
+  $('#sheetClose').addEventListener('click', () => toggleSheet(false));
+  ui.sheet.addEventListener('click', ev => {
+    if (ev.target === ui.sheet) toggleSheet(false);
+  });
+}
+
+function toggleSheet(open) {
+  ui.sheet.hidden = !open;
+  if (open) {
+    $('#sheetClose').focus();
+  } else {
+    $('#helpBtn').focus();
+  }
+}
+
+function mountAsk(d) {
+  if (!ui.askMount) return;
+  ui.askMount.textContent = '';
+  const endpoint = window.DV_ASK_ENDPOINT || '/api/ask';
+  ui.panel = createAskPanel({
+    mount: ui.askMount,
+    diagram: d,
+    speech: ui.voice,
+    useAppSpeech: ui.voiceOn,
+    engine: createFallbackEngine([
+      createModelEngine({ diagramId: d.id, endpoint }),
+      createLocalEngine(d)
+    ]),
+    onJumpToPart: index => focusTo(index),
+    onClose: () => $('#stage').focus()
+  });
+}
+
+function toggleVoice() {
+  ui.voiceOn = !ui.voiceOn;
+  ui.voice.muted = !ui.voiceOn;
+  const d = state.data[state.di];
+  if (ui.panel) mountAsk(d);
+  speak(ui.voiceOn ? 'App voice on.' : 'App voice off. Your screen reader does the talking.');
+}
+function askFromNotes(question, d) {
+  const words = question.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  let best = null;
+  let bestScore = 0;
+  d.elements.forEach(el => {
+    const hay = (el.label + ' ' + el.say + ' ' + el.parts.map(p => p.join(' ')).join(' ')).toLowerCase();
+    let score = 0;
+    words.forEach(w => { if (hay.indexOf(w) !== -1) score += 1; });
+    if (score > bestScore) { bestScore = score; best = el; }
+  });
+  if (!best) {
+    const names = d.elements.slice(0, 3).map(e => e.label).join(', ');
+    return 'This diagram does not answer that. It covers ' + names + ' and the parts around them.';
+  }
+  const values = best.parts.length ? ' ' + best.parts.map(p => p[0] + ': ' + p[1] + '.').join(' ') : '';
+  return best.label + '. ' + best.say + values;
+}
