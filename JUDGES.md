@@ -1,6 +1,10 @@
 # DiagramVoice, one page
 
-**Goal: SDG 4, quality education.** A blind student in an Indian Class 9 or 10 science classroom loses the diagram-labelling question in every paper, every year, not because it is hard but because it cannot be attempted. DiagramVoice gives them that question.
+**Goal: SDG 4, quality education.**
+
+**The need, in the Board's own documents.** CBSE's Class X Science sample paper for 2026-27 carries the line "For visually impaired students" followed by a different question on 10 of its 39 questions. In the 2025-26 paper, question 35 asks candidates to "draw and label a ray diagram that shows the defect of vision"; the visually impaired candidate is asked "What is dispersion of light" instead. Circular CBSE/COORD/112233/2019 lists what a candidate gets: a scribe, 60 minutes of extra time, and "alternative type questions in lieu of questions having visual inputs". So the diagram question is not failed, it is removed, and a skill that is never asked is never taught. In 2025 that was 9,248 Class 10 and 5,712 Class 12 candidates in one board, and CBSE Circular Acad-57/2025 says the number is rising every year. IIT Delhi's tactile graphics centre names the same gap: access to diagrams is a key challenge in science education, and students drop science after class 8 partly because of it.
+
+We could not find an accessible tool that lets a blind student answer a diagram question and be marked on it. That is stated as a search result, not as a claim that none exists.
 
 **What it is.** One web page. A science diagram you can walk with four arrow keys, where every part is spoken in the order a teacher teaches it, with its position announced so the student never loses their place. The same page draws the diagram for everyone else in the room and highlights the part being spoken.
 
