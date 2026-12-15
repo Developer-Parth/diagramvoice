@@ -261,11 +261,8 @@ function spaceLabels() {
 }
 
 function fitStage() {
-  const current = state.data[state.di];
-  let bb = current && current.frameBox ? current.frameBox : null;
-  if (!bb) {
-    try { bb = ui.svg.getBBox(); } catch (err) { return; }
-  }
+  let bb;
+  try { bb = ui.svg.getBBox(); } catch (err) { return; }
   if (!bb || !bb.width || !bb.height) return;
   const pad = 26;
   const box = [bb.x - pad, bb.y - pad, bb.width + pad * 2, bb.height + pad * 2].map(n => Math.round(n));
@@ -750,4 +747,4 @@ function bindImportDrop() {
     ev.preventDefault();
     importDiagram(ev.dataTransfer.files[0]);
   });
-                                }
+}
