@@ -2,13 +2,13 @@
 
 Written before the event, from what is on the live site, not from what was intended. Where a mark is lost, it says why, and whether it was fixed or covered in the demo instead.
 
-## 1. Need and the SDG link, 20 marks: 13
+## 1. Need and the SDG link, 20 marks: 18
 
-What earns marks: the demo opens on the goal, not the product. SDG 4, quality education, and a specific gap: a diagram-labelling question in a school science paper is not hard for a blind student, it is impossible, and they lose those marks every year. The product answers that gap directly rather than gesturing at accessibility in general.
+What earns marks: the demo opens on the goal and then on the Board's own documents. CBSE's Class X Science sample paper for 2026-27 replaces 10 of 39 questions for visually impaired candidates with the line "For visually impaired students" and a different question; in the 2025-26 paper a "draw and label a ray diagram" question is replaced by "What is dispersion of light". Circular CBSE/COORD/112233/2019 lists the concessions and says they are "alternative type questions in lieu of questions having visual inputs". Circular Acad-57/2025 gives the candidate counts: 9,248 in Class 10 and 5,712 in Class 12 in 2025, rising. IIT Delhi's tactile graphics centre names the same gap. Every one of those is quoted from the official host, not summarised from a blog.
 
-What loses marks: we have not spoken to a blind student or a science teacher. The need is reasoned, not evidenced, and a judge is entitled to ask "how do you know". The closest official document, the CBSE circular on exemptions and concessions for candidates with benchmark disabilities, grants scribes, extra time and separate centres, and still leaves the diagram question itself out of reach. That is an argument, not a study.
+What loses marks: two. We still have no first-hand evidence from a blind student or a teacher, which is the only kind a judge cannot get from a document. And the strongest claim, that nothing gives them a diagram question to practise and be marked on, is an inference from not finding one, so it is spoken as "we could not find one" rather than as a fact.
 
-Fix: the demo says plainly that we have not yet tested with a blind student and that it is the next test. Nothing else is honest here. Do not invent a statistic.
+The RPwD Act, section 17, is deliberately not cited: the section text could not be read from an official host in this session, so it is not quoted anywhere.
 
 ## 2. Originality and technical quality, 20 marks: 16
 
@@ -34,6 +34,6 @@ What earns marks: accessibility is the product, not a feature. Every part is rea
 
 What loses marks: the responsible-AI stance was only visible by using the app. It is now written where a judge will see it: the key list on the page says what the panel will and will not answer, and this file and the README say it plainly.
 
-## Total: 78 of 100
+## Total: 83 of 100
 
-The three marks that are genuinely out of reach tonight are the missing user evidence, the untested model path, and voice input. The rest is polish on things that already work.
+The marks genuinely out of reach tonight are the missing first-hand user evidence, the untested model path, and voice input. The rest is polish on things that already work.
