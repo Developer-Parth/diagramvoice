@@ -193,7 +193,14 @@ function impBuild(svg, name) {
       .sort((a, b) => a.d - b.d)
       .slice(0, 2)
       .filter(n => n.d < diagonal * 0.28);
-    const near = neighbours.map(n => n.other.label || 'an unlabelled shape');
+    const direction = other => {
+      const dx = other.box.cx - p.box.cx;
+      const dy = other.box.cy - p.box.cy;
+      if (Math.abs(dx) > Math.abs(dy) * 1.4) return dx < 0 ? 'to its left' : 'to its right';
+      if (Math.abs(dy) > Math.abs(dx) * 1.4) return dy < 0 ? 'above it' : 'below it';
+      return dx < 0 ? 'up and to its left' : 'down and to its right';
+    };
+    const near = neighbours.map(n => n.other.label || 'a shape ' + direction(n.other));
     const label = p.label || 'An unlabelled shape, ' + impRegion(p.box, frame).replace('in the ', '');
     const shape = impKind(p.nodes.length ? p.nodes : [p.nodes[0]].filter(Boolean));
     const size = impSize(p.box, median);
@@ -214,14 +221,16 @@ function impBuild(svg, name) {
       facts: [],
       relations: near,
       aliases: [],
-      parts: [['Where', where], ['Shape', shape], ['Size', size], ['Nearest', near.join(', ') || 'nothing close']],
+      parts: [['Where', where], ['Shape', shape], ['Size', size], ['Nearest', near.join('; ') || 'nothing close']],
       draw: [],
       nodes: p.nodes.map(n => n.cloneNode(true)),
       box: p.box
     };
   });
 
-  const title = name ? name.replace(/\.svg$/i, '') : 'Imported diagram';
+  const raw = name ? name.replace(/\.svg$/i, '') : '';
+  const pretty = raw.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const title = pretty ? pretty.charAt(0).toUpperCase() + pretty.slice(1) : 'Imported diagram';
   return {
     id: 'imported-' + impHash(title + elements.length + Math.round(frame.w)),
     title: title,
