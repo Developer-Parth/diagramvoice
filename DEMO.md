@@ -72,7 +72,7 @@ Finish or press Escape, then press G on a missed part.
 
 This is the beat that answers the sharpest question a judge can ask: is this seven topics with audio, or a tool?
 
-Have the file ready in the folder: `examples/kirchhoff-circuit.svg`, a two-loop circuit from Wikimedia Commons by MikeRun, CC BY-SA 4.0, which we did not draw and have never seen.
+Have the file ready in the folder: `examples/examples/kirchhoff-circuit.svg`, a two-loop circuit from Wikimedia Commons by MikeRun, CC BY-SA 4.0, which we did not draw and have never seen.
 
 > Every diagram so far had descriptions written for it. This one has none. It is a file from the internet, and I am going to drop it on the page in front of you.
 
@@ -137,7 +137,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no server needed: t
 ## Before going on stage
 
 1. Open the page in Chrome, full screen, and press 7 for the ear once, so the voice is warm.
-2. Have `examples/kirchhoff-circuit.svg` visible on the desktop, so the import beat needs no file browser hunting.
+2. Have `examples/examples/kirchhoff-circuit.svg` visible on the desktop, so the import beat needs no file browser hunting.
 3. Check the machine's volume and that the room can hear the voice from the back.
 4. Have the URL typed into the address bar already, so the first thirty seconds are not spent typing.
 5. Run the practice check once end to end so the score from that run is stored, then it opens with "Last time you got..." which shows the memory feature without extra words.
