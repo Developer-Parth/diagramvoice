@@ -26,7 +26,7 @@ Do not say "there is no tool that does this". Say: we could not find one.
 
 > Left is the list of diagrams. Middle is the drawing. Right is what is being said, in text, for anyone watching.
 
-## 1:00 The core loop, on the ear
+## 1:45 The core loop, on the ear
 
 Press 7 for the ear. Do not use the mouse from here to the end.
 
@@ -36,11 +36,11 @@ Arrow through three or four parts. Let the room hear "Pinna, part 1 of 9", then 
 
 > That position announcement matters more than it sounds. Without it a blind student has no idea whether they are at the start, the middle, or lost.
 
-## 2:00 The drawing still works for sighted people
+## 2:45 The drawing still works for sighted people
 
 > The same page draws the diagram, and the part being spoken is highlighted. A sighted classmate or a teacher can follow the same lesson, and a partially sighted student can use both at once.
 
-## 2:20 The question the diagram can answer
+## 3:05 The question the diagram can answer
 
 Press A, ask one question the diagram's own data answers, for example "what does the cochlea do". Let the answer be spoken.
 
@@ -54,7 +54,7 @@ Let the refusal be heard.
 
 > It refuses, and then it offers something it can answer. A student should never hit a dead end and not know why.
 
-## 3:15 The practice check
+## 4:00 The practice check
 
 This is the beat to rehearse. Say it before pressing E.
 
@@ -68,19 +68,37 @@ Finish or press Escape, then press G on a missed part.
 
 > And the score leads back into the diagram, on the exact part I got wrong.
 
-## 4:15 Two diagrams, one idea
+## 5:00 A diagram we did not make
+
+This is the beat that answers the sharpest question a judge can ask: is this seven topics with audio, or a tool?
+
+Have the file ready in the folder: `examples/kirchhoff-circuit.svg`, a two-loop circuit from Wikimedia Commons by MikeRun, CC BY-SA 4.0, which we did not draw and have never seen.
+
+> Every diagram so far had descriptions written for it. This one has none. It is a file from the internet, and I am going to drop it on the page in front of you.
+
+Drag it onto the page. It appears in the list and opens.
+
+> Seventeen parts, found from the drawing itself: its labels, its shapes and where they sit. Arrow through it and hear what it can say.
+
+Arrow two or three parts.
+
+> It tells me where each part is and what it is called. It does not tell me what the part does, because a drawing does not carry that, and it says so instead of inventing it. Every line it speaks ends by telling me it was generated and not written by a teacher. The seven prepared diagrams are the ones with the science in them; this is the one that proves the method works on anything.
+
+If a judge asks whether it can read a photo: no, and say why. A photo needs text recognition, which this page does not do, and pretending otherwise is the kind of thing that fails in a room.
+
+## 6:00 Two diagrams, one idea
 
 Press C on the ear.
 
 > This is the connection a teacher makes and a diagram cannot show: light and sound both become electrical signals, and both are read in the brain, not in the sense organ. For a blind student, that is also the reason their ears can do the reading.
 
-## 4:45 Take it home
+## 6:20 Take it home
 
 Press P.
 
 > One key gives the whole diagram as plain text, in teaching order, ready to print. It reads in any screen reader, and it prints to a braille embosser, so the student leaves with something they can revise from without a computer.
 
-## 5:15 What is actually working
+## 6:40 What is actually working
 
 One line each. Do not editorialise.
 
@@ -90,7 +108,7 @@ One line each. Do not editorialise.
 > A practice check that marks and leads back to what was missed.
 > A printable version for braille.
 
-## 6:00 The honest gaps, before anyone asks
+## 7:05 The honest gaps, before anyone asks
 
 > Three things are not finished. The question panel answers only from the seven diagrams we loaded, so a question outside them gets a refusal rather than a guess.
 >
@@ -98,7 +116,7 @@ One line each. Do not editorialise.
 >
 > And there is no voice input. A student types the question or uses the example questions.
 
-## 7:00 Close on the student, not the code
+## 7:30 Close on the student, not the code
 
 > Tomorrow, a blind student in a Class 9 classroom can open this on a school laptop, walk a diagram with four arrow keys, hear it, ask about it, test themselves on it, and print it in braille to take home. That is the whole of it. Thank you.
 
@@ -119,6 +137,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no server needed: t
 ## Before going on stage
 
 1. Open the page in Chrome, full screen, and press 7 for the ear once, so the voice is warm.
-2. Check the machine's volume and that the room can hear the voice from the back.
-3. Have the URL typed into the address bar already, so the first thirty seconds are not spent typing.
-4. Run the practice check once end to end so the score from that run is stored, then it opens with "Last time you got..." which shows the memory feature without extra words.
+2. Have `examples/kirchhoff-circuit.svg` visible on the desktop, so the import beat needs no file browser hunting.
+3. Check the machine's volume and that the room can hear the voice from the back.
+4. Have the URL typed into the address bar already, so the first thirty seconds are not spent typing.
+5. Run the practice check once end to end so the score from that run is stored, then it opens with "Last time you got..." which shows the memory feature without extra words.
