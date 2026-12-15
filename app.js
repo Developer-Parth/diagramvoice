@@ -33,6 +33,8 @@ function boot() {
   ui.exportSheet = $('#exportSheet');
   ui.exportText = $('#exportText');
   ui.exam = null;
+  ui.importBtn = $('#importBtn');
+  ui.importInput = $('#importInput');
   state.data = readDiagrams();
   if (!state.data.length) offerJsonData();
   renderPicker();
@@ -41,6 +43,7 @@ function boot() {
   bindPointer();
   window.addEventListener('resize', sizeStage);
   bindControls();
+  bindImportDrop();
   primeVoice();
 }
 
@@ -158,7 +161,11 @@ function drawStage(d) {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'el');
     g.dataset.i = String(i);
-    el.draw.forEach(op => g.appendChild(shape(op)));
+    if (el.nodes && el.nodes.length) {
+      el.nodes.forEach(node => g.appendChild(node.cloneNode(true)));
+    } else {
+      el.draw.forEach(op => g.appendChild(shape(op)));
+    }
     ui.svg.appendChild(g);
   });
   spaceLabels();
@@ -460,6 +467,14 @@ function bindControls() {
     });
   });
   $('#helpBtn').addEventListener('click', () => toggleSheet(true));
+  if (ui.importBtn && ui.importInput) {
+    ui.importBtn.addEventListener('click', () => ui.importInput.click());
+    ui.importInput.addEventListener('change', () => {
+      const file = ui.importInput.files && ui.importInput.files[0];
+      if (file) importDiagram(file);
+      ui.importInput.value = '';
+    });
+  }
   if (ui.connBtn) ui.connBtn.addEventListener('click', () => toggleConnections());
   if (ui.practiceBtn) ui.practiceBtn.addEventListener('click', openPractice);
   if (ui.exportBtn) ui.exportBtn.addEventListener('click', openExport);
@@ -587,11 +602,15 @@ function mountPractice(d) {
     if (ui.practiceBtn) ui.practiceBtn.hidden = true;
     return;
   }
-  if (ui.practiceBtn) ui.practiceBtn.hidden = false;
+  if (ui.practiceBtn) {
+    ui.practiceBtn.hidden = false;
+    ui.practiceBtn.textContent = d.generated ? 'Layout check' : 'Practice check';
+  }
   ui.exam = window.DVExam.createExamMode({
     mount: ui.examMount,
     diagram: d,
     speech: ui.voice,
+    label: d.generated ? 'Layout check' : 'Practice check',
     onExit: () => $('#stage').focus(),
     onJumpToPart: id => {
       const at = d.elements.findIndex(el => el.id === id);
@@ -677,4 +696,48 @@ function downloadExport() {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+
+async function importDiagram(file) {
+  if (!window.DVImport) return;
+  const result = await window.DVImport.fromFile(file);
+  if (result.error) {
+    sayImportError(result.error);
+    return;
+  }
+  const diagram = result.diagram;
+  const existing = state.data.findIndex(d => d.id === diagram.id);
+  if (existing >= 0) state.data.splice(existing, 1);
+  state.data.push(diagram);
+  renderPicker();
+  loadDiagram(state.data.length - 1);
+  if (ui.importNote) ui.importNote.textContent = 'Imported ' + diagram.title + '. Generated descriptions.';
+}
+
+function sayImportError(message) {
+  if (ui.importNote) ui.importNote.textContent = message;
+  speak(message);
+}
+
+function bindImportDrop() {
+  const zone = document.body;
+  ['dragenter', 'dragover'].forEach(type => {
+    zone.addEventListener(type, ev => {
+      if (!ev.dataTransfer || Array.from(ev.dataTransfer.types || []).indexOf('Files') < 0) return;
+      ev.preventDefault();
+      document.body.classList.add('is-dropping');
+    });
+  });
+  ['dragleave', 'drop'].forEach(type => {
+    zone.addEventListener(type, ev => {
+      if (type === 'dragleave' && ev.relatedTarget) return;
+      document.body.classList.remove('is-dropping');
+    });
+  });
+  zone.addEventListener('drop', ev => {
+    if (!ev.dataTransfer || !ev.dataTransfer.files || !ev.dataTransfer.files.length) return;
+    ev.preventDefault();
+    importDiagram(ev.dataTransfer.files[0]);
+  });
 }
