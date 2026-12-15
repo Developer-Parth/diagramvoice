@@ -427,3 +427,17 @@ kbd {
   #exportSheet .sheet-head button, #exportSheet .actions, #exportSheet .sheet-note { display: none !important; }
   .export-text { background: #fff; color: #000; border: 0; max-height: none; font-size: 12pt; white-space: pre-wrap; }
 }
+
+.import { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.import .ghost { width: 100%; }
+.import-note { color: var(--dim); margin: 8px 0 0; line-height: 1.5; }
+
+body.is-dropping::after {
+  content: "Drop an SVG diagram to open it";
+  position: fixed; inset: 12px; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px dashed var(--signal); border-radius: 10px;
+  background: rgba(12, 18, 16, 0.86);
+  color: var(--text); font-family: var(--mono); font-size: 14px; letter-spacing: 0.02em;
+  pointer-events: none;
+}
