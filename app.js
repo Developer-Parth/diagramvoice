@@ -1,4 +1,4 @@
-const { createAskPanel, createLocalEngine, createModelEngine, createFallbackEngine, Speech, isTypingTarget } = window.DVAsk;
+const DV = window.DVAsk;
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -20,7 +20,7 @@ function boot() {
   ui.level = $('#levelFill');
   ui.askMount = $('#askMount');
   ui.panel = null;
-  ui.voice = new Speech();
+  ui.voice = new DV.Speech();
   ui.voiceOn = true;
   ui.sheet = $('#helpSheet');
   ui.repeat = $('#repeatBtn');
@@ -327,14 +327,14 @@ function mountAsk(d) {
   if (!ui.askMount) return;
   ui.askMount.textContent = '';
   const endpoint = window.DV_ASK_ENDPOINT || '/api/ask';
-  ui.panel = createAskPanel({
+  ui.panel = DV.createAskPanel({
     mount: ui.askMount,
     diagram: d,
     speech: ui.voice,
     useAppSpeech: ui.voiceOn,
-    engine: createFallbackEngine([
-      createModelEngine({ diagramId: d.id, endpoint }),
-      createLocalEngine(d)
+    engine: DV.createFallbackEngine([
+      DV.createModelEngine({ diagramId: d.id, endpoint }),
+      DV.createLocalEngine(d)
     ]),
     onJumpToPart: index => focusTo(index),
     onClose: () => $('#stage').focus()
