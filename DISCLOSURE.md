@@ -4,13 +4,13 @@ Written for the HAILM Hackathon disclosure requirement. Everything below is fact
 
 ## Written with an AI assistant
 
-- **Diagram descriptions and facts.** For each of the seven diagrams, the per-part descriptions, the "What it does" lines, the recorded facts and the vocabulary lists were drafted with an AI assistant, using the NCERT Class 9 and 10 Science chapters as the source. They were then read back against the textbook and corrected where they disagreed. Where the content pack flags a trap, the app follows the textbook: the Punnett square is the F2 cross of two heterozygous tall plants and never the F1, the graph is named both distance-time and position-time because newer NCERT editions renamed it, and the eye narration says "a little over two centimetres" rather than rounding.
+- **Diagram descriptions and facts.** For each of the ten diagrams, the per-part descriptions, the "What it does" lines, the recorded facts and the vocabulary lists were drafted with an AI assistant, using the NCERT Class 9 and 10 Science chapters as the source. They were then read back against the textbook and corrected where they disagreed. Where the content pack flags a trap, the app follows the textbook: the Punnett square is the F2 cross of two heterozygous tall plants and never the F1, the graph is named both distance-time and position-time because newer NCERT editions renamed it, and the eye narration says "a little over two centimetres" rather than rounding.
 - **Code.** The HTML, CSS and JavaScript were written with an AI assistant driving the editor. The author set the product decisions, reviewed every screen in the browser, and rejected and reworked several passes: the first build was thrown out for looking generic, the diagram fit and the label placement were redone after seeing the rendered page rather than the code.
 - **This document and the README.** Drafted with the same assistant.
 
 ## Not generated
 
-- **The drawing geometry.** Every SVG path, line and label position for all seven diagrams was authored for this project. Nothing is traced from a stock image.
+- **The drawing geometry.** Every SVG path, line and label position for all ten diagrams was authored for this project. Nothing is traced from a stock image.
 - **The concept, the goal link, the design decisions, the keyboard model, the practice check, the connections between diagrams, the printable export and the demo script** are this project's own.
 - **No template.** The page is not built from a starter, theme or UI kit.
 

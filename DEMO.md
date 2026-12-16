@@ -22,7 +22,7 @@ Do not say "there is no tool that does this". Say: we could not find one.
 
 ## 1:20 What is on screen
 
-> One page, no install, no account. Seven diagrams from the NCERT Class 9 and 10 science book: a series circuit, a concave mirror, a plant cell, a distance-time graph, a Punnett square, a human eye, a human ear.
+> One page, no install, no account. Ten diagrams from the NCERT Class 9 and 10 science book: a series circuit, a concave mirror, a plant cell, a distance-time graph, a Punnett square, a human eye, a human ear, sodium chloride losing and gaining an electron, the field lines around a bar magnet, and a velocity-time graph.
 
 > Left is the list of diagrams. Middle is the drawing. Right is what is being said, in text, for anyone watching.
 
@@ -70,7 +70,7 @@ Finish or press Escape, then press G on a missed part.
 
 ## 5:00 A diagram we did not make
 
-This is the beat that answers the sharpest question a judge can ask: is this seven topics with audio, or a tool?
+This is the beat that answers the sharpest question a judge can ask: is this ten topics with audio, or a tool?
 
 Have the file ready in the folder: `examples/examples/kirchhoff-circuit.svg`, a two-loop circuit from Wikimedia Commons by MikeRun, CC BY-SA 4.0, which we did not draw and have never seen.
 
@@ -82,7 +82,7 @@ Drag it onto the page. It appears in the list and opens.
 
 Arrow two or three parts.
 
-> It tells me where each part is and what it is called. It does not tell me what the part does, because a drawing does not carry that, and it says so instead of inventing it. Every line it speaks ends by telling me it was generated and not written by a teacher. The seven prepared diagrams are the ones with the science in them; this is the one that proves the method works on anything.
+> It tells me where each part is and what it is called. It does not tell me what the part does, because a drawing does not carry that, and it says so instead of inventing it. Every line it speaks ends by telling me it was generated and not written by a teacher. The ten prepared diagrams are the ones with the science in them; this is the one that proves the method works on anything.
 
 If a judge asks whether it can read a photo: no, and say why. A photo needs text recognition, which this page does not do, and pretending otherwise is the kind of thing that fails in a room.
 
@@ -102,7 +102,7 @@ Press P.
 
 One line each. Do not editorialise.
 
-> Seven diagrams, parts in teaching order, a spoken description for every part.
+> Ten diagrams, parts in teaching order, a spoken description for every part.
 > Every part reachable by keyboard, with the position announced.
 > A question panel that answers from the diagram and refuses outside it.
 > A practice check that marks and leads back to what was missed.
@@ -110,7 +110,7 @@ One line each. Do not editorialise.
 
 ## 7:05 The honest gaps, before anyone asks
 
-> Three things are not finished. The question panel answers only from the seven diagrams we loaded, so a question outside them gets a refusal rather than a guess.
+> Three things are not finished. The question panel answers only from the ten diagrams we loaded, so a question outside them gets a refusal rather than a guess.
 >
 > We have tested the keyboard flow ourselves, in Chrome, with the screen reader and with the app's own voice. We have not yet tested it with a blind student. That is the next test, and it is the one that matters.
 >
