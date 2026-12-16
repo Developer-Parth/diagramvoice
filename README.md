@@ -36,7 +36,7 @@ The goal is SDG 4, quality education. The specific gap: a diagram-labelling ques
 | H or ? | the full key list |
 | Escape | close whatever is open and return to the diagram |
 
-## The twelve diagrams
+## The thirteen diagrams
 
 1. Series circuit: one path for the current (Physics, Class 10, Electricity)
 2. Concave mirror: image of an object placed between F and C (Physics, Class 10, Light)
@@ -50,6 +50,7 @@ The goal is SDG 4, quality education. The specific gap: a diagram-labelling ques
 10. Velocity-time graph: the slope is the acceleration (Physics, Class 9, Motion)
 11. Human digestive system: one tube from mouth to anus (Biology, Class 10, Life Processes)
 12. Refraction through a glass slab: the ray that comes out parallel (Physics, Class 10, Light)
+13. Human heart: four chambers, two pumps in one (Biology, Class 10, Life Processes)
 
 ## Accuracy
 
@@ -57,7 +58,7 @@ Every description follows the NCERT textbook for that chapter, and the content p
 
 ## What is not finished
 
-- The question panel answers only from the twelve diagrams loaded, so a question outside them gets a refusal rather than a guess.
+- The question panel answers only from the thirteen diagrams loaded, so a question outside them gets a refusal rather than a guess.
 - The keyboard and screen reader flow has been tested here, not yet with a blind student.
 - There is no voice input.
 

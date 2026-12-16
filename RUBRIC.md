@@ -14,11 +14,11 @@ The RPwD Act, section 17, is deliberately not cited: the section text could not 
 
 What earns marks: the combination is unusual. Audio-first keyboard exploration of a diagram, a practice check generated from the diagram's own data, a printable sheet that a braille embosser can take, and connections drawn between two diagrams. No framework, no build step, no dependencies, and it runs from a folder with no server. Two details a judge can check: the label-placement rule that keeps two labels from colliding and draws a leader to the part itself, and the question panel that refuses rather than guesses.
 
-What loses marks: twelve diagrams, all with hand-authored geometry, and no automated tests. A bigger content pack is work, not risk, but it is not done.
+What loses marks: thirteen diagrams, all with hand-authored geometry, and no automated tests. A bigger content pack is work, not risk, but it is not done.
 
 ## 3. Working features, 20 marks: 18
 
-Everything shown is live and was verified in a browser, not assumed: twelve diagrams with keyboard navigation and spoken positions, the question panel answering from recorded facts and refusing outside them, the practice check with ten generated questions and a score, the connections panel, the take-home export, speech rate, the key list.
+Everything shown is live and was verified in a browser, not assumed: thirteen diagrams with keyboard navigation and spoken positions, the question panel answering from recorded facts and refusing outside them, the practice check with ten generated questions and a score, the connections panel, the take-home export, speech rate, the key list.
 
 What loses marks: the model-backed answers have never been run against a real model, because there is no key and nothing here costs money. With no key the same panel answers offline, which is the path that has been tested.
 
