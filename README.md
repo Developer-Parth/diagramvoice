@@ -36,7 +36,7 @@ The goal is SDG 4, quality education. The specific gap: a diagram-labelling ques
 | H or ? | the full key list |
 | Escape | close whatever is open and return to the diagram |
 
-## The ten diagrams
+## The twelve diagrams
 
 1. Series circuit: one path for the current (Physics, Class 10, Electricity)
 2. Concave mirror: image of an object placed between F and C (Physics, Class 10, Light)
@@ -48,6 +48,8 @@ The goal is SDG 4, quality education. The specific gap: a diagram-labelling ques
 8. Sodium chloride: one electron changes hands (Chemistry, Class 10, Metals and Non-metals)
 9. Bar magnet: the field lines around it (Physics, Class 10, Magnetic Effects of Electric Current)
 10. Velocity-time graph: the slope is the acceleration (Physics, Class 9, Motion)
+11. Human digestive system: one tube from mouth to anus (Biology, Class 10, Life Processes)
+12. Refraction through a glass slab: the ray that comes out parallel (Physics, Class 10, Light)
 
 ## Accuracy
 
@@ -55,7 +57,7 @@ Every description follows the NCERT textbook for that chapter, and the content p
 
 ## What is not finished
 
-- The question panel answers only from the ten diagrams loaded, so a question outside them gets a refusal rather than a guess.
+- The question panel answers only from the twelve diagrams loaded, so a question outside them gets a refusal rather than a guess.
 - The keyboard and screen reader flow has been tested here, not yet with a blind student.
 - There is no voice input.
 

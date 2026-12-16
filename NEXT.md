@@ -18,7 +18,7 @@
 
 ## If there is time before the 19th
 
-8. More diagrams. Three were added after this list was first written, taking it to ten: sodium chloride ionic bonding (the first chemistry diagram), the field lines around a bar magnet, and a velocity-time graph. The content pack and the geometry are still the only work; the practice check and the take-home export come free with each new one. Still thin: the digestive system, refraction through a glass slab, and anything from Class 11 or 12.
+8. More diagrams. Five were added after this list was first written, taking it to twelve: sodium chloride ionic bonding (the first chemistry diagram), the field lines around a bar magnet, a velocity-time graph, the human digestive system, and refraction through a glass slab. The content pack and the geometry are still the only work; the practice check and the take-home export come free with each new one. Still thin: the human heart, and anything from Class 11 or 12.
 9. A recorded fallback of the demo, in case the venue machine dies.
 
 ## On the day
