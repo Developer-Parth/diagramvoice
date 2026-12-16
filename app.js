@@ -19,6 +19,7 @@ function boot() {
   ui.say = $('#focusSay');
   ui.parts = $('#focusParts');
   ui.level = $('#levelFill');
+  ui.srLine = $('#srLine');
   ui.askMount = $('#askMount');
   ui.panel = null;
   ui.voice = new DV.Speech();
@@ -111,7 +112,11 @@ async function offerJsonData() {
 function renderPicker() {
   ui.picker.textContent = '';
   const foot = document.querySelector('.picker-foot');
-  if (foot) foot.textContent = 'Press 1 to ' + state.data.length + ' to switch.';
+  if (foot) {
+    foot.textContent = state.data.length > 9
+      ? 'Press 1 to 9 to jump, or tab to the list.'
+      : 'Press 1 to ' + state.data.length + ' to switch.';
+  }
   state.data.forEach((d, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -352,8 +357,18 @@ function valuesLine(d, i) {
   return el.parts.map(p => p[0] + ': ' + p[1] + '.').join(' ');
 }
 
+function announce(text) {
+  if (!ui.srLine || !text) return;
+  ui.srLine.textContent = '';
+  window.setTimeout(() => {
+    ui.srLine.textContent = text;
+  }, 40);
+}
+
 function speak(text) {
-  if (!text || !window.speechSynthesis) return;
+  if (!text) return;
+  if (!ui.voiceOn) { announce(text); return; }
+  if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.rate = state.rate;
@@ -387,13 +402,39 @@ function primeVoice() {
   window.speechSynthesis.addEventListener('voiceschanged', pick);
 }
 
+function trapSheetTab(ev) {
+  if (ev.key !== 'Tab') return false;
+  const sheet = [ui.sheet, ui.exportSheet].find(node => node && !node.hidden);
+  if (!sheet) return false;
+  const items = Array.from(sheet.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+    .filter(node => !node.disabled && node.getClientRects().length);
+  if (!items.length) return false;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const inside = sheet.contains(document.activeElement);
+  if (ev.shiftKey && (!inside || document.activeElement === first)) {
+    ev.preventDefault();
+    last.focus();
+    return true;
+  }
+  if (!ev.shiftKey && (!inside || document.activeElement === last)) {
+    ev.preventDefault();
+    first.focus();
+    return true;
+  }
+  return false;
+}
+
 function bindKeys() {
   document.addEventListener('keydown', ev => {
     const t = ev.target;
+    if (trapSheetTab(ev)) return;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
       if (ev.key === 'Escape') t.blur();
       return;
     }
+    const control = t && t.closest ? t.closest('button, a[href], select, summary') : null;
+    if (control && (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar')) return;
     const inExam = t && t.closest && t.closest('.dv-exam');
     if (inExam) {
       const held = ['Enter', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
@@ -530,10 +571,14 @@ function mountAsk(d) {
 
 function toggleVoice() {
   ui.voiceOn = !ui.voiceOn;
-  ui.voice.muted = !ui.voiceOn;
   const d = state.data[state.di];
   if (ui.panel) mountAsk(d);
-  speak(ui.voiceOn ? 'App voice on.' : 'App voice off. Your screen reader does the talking.');
+  if (!ui.voiceOn) {
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    announce('App voice off. Your screen reader does the talking. ' + spokenLine(d, state.fi));
+    return;
+  }
+  speak('App voice on.');
 }
 function askFromNotes(question, d) {
   const words = question.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2);
@@ -602,8 +647,22 @@ function toggleConnections(force) {
   }
 }
 
-function mountPractice(d) {
-  if (!ui.examMount || !window.DVExam) return;
+function voiceGate() {
+  return {
+    speak(text) {
+      if (ui.voiceOn) ui.voice.speak(text);
+      else announce(text);
+    },
+    stop() {
+      ui.voice.stop();
+    },
+    get speaking() {
+      return ui.voice.speaking;
+    }
+  };
+}
+
+function mountPractice(d) {  if (!ui.examMount || !window.DVExam) return;
   ui.examMount.textContent = '';
   ui.exam = null;
   if (!d.elements || d.elements.length < 2) {
@@ -617,7 +676,7 @@ function mountPractice(d) {
   ui.exam = window.DVExam.createExamMode({
     mount: ui.examMount,
     diagram: d,
-    speech: ui.voice,
+    speech: voiceGate(),
     label: d.generated ? 'Layout check' : 'Practice check',
     onExit: () => $('#stage').focus(),
     onJumpToPart: id => {
